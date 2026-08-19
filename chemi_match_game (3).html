@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChemiMatch: การผจญภัยในโลกธาตุเคมี</title>
+    <!-- Google Fonts for Thai Language -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+    <!-- SweetAlert2 for loading / success / error dialogs -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        /* ==========================================
+           1. GLOBAL STYLES & VARIABLES
+           ========================================== */
+        :root {
+            --primary-bg: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            --card-back: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --accent-color: #ff6b6b;
+            --secondary-accent: #4ecdc4;
+            --text-color: #2d3436;
+            --card-radius: 16px;
+            --font-main: 'Kanit', sans-serif;
+            --font-heading: 'Fredoka', 'Kanit', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-main);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--primary-bg);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Floating Background Elements */
+        .bg-floating-element {
+            position: absolute;
+            font-size: 2.5rem;
+            opacity: 0.15;
+            animation: floatSlow 12s infinite ease-in-out;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes floatSlow {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+            100% { transform: translateY(0px) rotate(360deg); }
+        }
+
+        /* Container Layout */
+        .container {
+            width: 100%;
+            max-width: 900px;
+            padding: 20px;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Buttons */
+        .btn {
+            background: #ffffff;
+            color: #5f27cd;
+            border: none;
+            padding: 12px 32px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            outline: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+            background: #5f27cd;
+            color: #ffffff;
+        }
+
+        .btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        /* ==========================================
+           2. HOME SCREEN (หน้าแรก)
+           ========================================== */
+        #home-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 80vh;
+            width: 100%;
+        }
+
+        .game-title {
+            font-family: var(--font-heading);
+            font-size: 4rem;
+            color: #3c40c6;
+            text-shadow: 3px 3px 0px #ffffff, 6px 6px 0px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .title-char {
+            display: inline-block;
+            animation: bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) both;
+        }
+
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: translateY(-100px) scale(0.3); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: #57606f;
+            margin-bottom: 30px;
+            font-weight: 400;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 8px 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .student-credit {
+            margin-top: 40px;
+            font-size: 1rem;
+            color: #747d8c;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-weight: 500;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        /* Player Info Form */
+        .player-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            background: rgba(255,255,255,0.75);
+            padding: 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+            margin-bottom: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .player-form input {
+            font-family: var(--font-main);
+            font-size: 1rem;
+            padding: 10px 16px;
+            border-radius: 50px;
+            border: 2px solid #dfe4ea;
+            outline: none;
+            width: 200px;
+            transition: border 0.2s ease;
+        }
+
+        .player-form input:focus {
+            border-color: #5f27cd;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn:disabled:hover {
+            transform: none;
+            background: #ffffff;
+            color: #5f27cd;
+        }
+
+        /* Leaderboard */
+        .leaderboard-box {
+            margin-top: 25px;
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255,255,255,0.85);
+            border-radius: 18px;
+            padding: 16px 20px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+        }
+
+        .leaderboard-title {
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            color: #3c40c6;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .leaderboard-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        .leaderboard-list li {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.92rem;
+            padding: 6px 10px;
+            border-radius: 10px;
+            background: #f7f7fb;
+        }
+
+        .leaderboard-list li span.lb-name {
+            font-weight: 600;
+            color: #2f3542;
+        }
+
+        .leaderboard-empty {
+            text-align: center;
+            color: #a4b0be;
+            font-size: 0.9rem;
+            padding: 8px;
+        }
+
+        /* ==========================================
+           3. GAME SCREEN (หน้าเล่นเกม)
+           ========================================== */
+        #game-screen {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Header & Stats Bar */
+        .game-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .stats-group {
+            display: flex;
+            gap: 25px;
+        }
+
+        .stat-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2f3542;
+        }
+
+        .stat-icon {
+            font-size: 1.3rem;
+        }
+
+        /* Element Info Banner */
+        .info-banner {
+            width: 100%;
+            min-height: 60px;
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            text-align: center;
+            transition: all 0.3s ease;
+            border-left: 6px solid var(--secondary-accent);
+        }
+
+        .info-banner-text {
+            font-size: 1.05rem;
+            color: #2ed573;
+            font-weight: 600;
+        }
+
+        .info-banner-text.default {
+            color: #a4b0be;
+            font-weight: 400;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            width: 100%;
+            perspective: 1000px;
+        }
+
+        /* Memory Card 3D Flip */
+        .card {
+            height: 140px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+            cursor: pointer;
+            border-radius: var(--card-radius);
+        }
+
+        .card:hover {
+            transform: scale(1.03);
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card.matched {
+            transform: rotateY(180deg) scale(0.96);
+            cursor: default;
+        }
+
+        .card.matched .card-front {
+            border: 3px solid #2ed573;
+            box-shadow: 0 0 15px rgba(46, 213, 115, 0.5);
+            animation: pulseGlow 1.5s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 10px rgba(46, 213, 115, 0.4); }
+            100% { box-shadow: 0 0 20px rgba(46, 213, 115, 0.8); }
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: var(--card-radius);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Back of Card */
+        .card-back {
+            background: var(--card-back);
+            color: #ffffff;
+            font-size: 2.2rem;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .card-back::after {
+            content: "🧪";
+            font-size: 2.5rem;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        /* Front of Card */
+        .card-front {
+            background: #ffffff;
+            transform: rotateY(180deg);
+            border: 2px solid #f1f2f6;
+        }
+
+        /* Card Content Styles */
+        .card-symbol {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #3c40c6;
+            font-family: var(--font-heading);
+        }
+
+        .card-name-en {
+            font-size: 0.8rem;
+            color: #808e9b;
+            margin-top: -4px;
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 4px;
+        }
+
+        .card-desc-short {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #485460;
+            text-align: center;
+            line-height: 1.1;
+        }
+
+        /* ==========================================
+           4. VICTORY POPUP (หน้าต่างเมื่อชนะ)
+           ========================================== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            border-radius: 25px;
+            padding: 35px 30px;
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            transform: translateY(30px) scale(0.9);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.active .modal-box {
+            transform: translateY(0) scale(1);
+        }
+
+        .victory-title {
+            font-size: 2.2rem;
+            color: #ff5e57;
+            font-family: var(--font-heading);
+            margin-bottom: 10px;
+        }
+
+        .stars-container {
+            font-size: 2.5rem;
+            margin: 15px 0;
+        }
+
+        .star {
+            display: inline-block;
+            opacity: 0.3;
+            transform: scale(0.8);
+            transition: all 0.5s ease;
+        }
+
+        .star.active {
+            opacity: 1;
+            transform: scale(1.1);
+            filter: drop-shadow(0 0 8px #ffd32a);
+        }
+
+        .victory-stats {
+            background: #f1f2f6;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 20px 0;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .v-stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .v-stat-label {
+            font-size: 0.85rem;
+            color: #747d8c;
+        }
+
+        .v-stat-val {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #2f3542;
+        }
+
+        /* Responsive Design Rules */
+        @media (max-width: 768px) {
+            .cards-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+
+            .game-title {
+                font-size: 2.8rem;
+            }
+
+            .card {
+                height: 125px;
+            }
+
+            .card-symbol {
+                font-size: 1.8rem;
+            }
+
+            .card-icon {
+                font-size: 2.3rem;
+            }
+
+            .game-header {
+                padding: 12px 15px;
+            }
+
+            .stats-group {
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .card {
+                height: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Floating Background Shapes -->
+    <div class="bg-floating-element" style="top: 10%; left: 8%;">⚛️</div>
+    <div class="bg-floating-element" style="top: 70%; left: 85%;">🧪</div>
+    <div class="bg-floating-element" style="top: 20%; left: 80%;">🔥</div>
+    <div class="bg-floating-element" style="top: 85%; left: 12%;">💎</div>
+
+    <div class="container">
+        <!-- ==========================================
+             HOME SCREEN
+             ========================================== -->
+        <div id="home-screen">
+            <h1 class="game-title" id="animated-title"></h1>
+            <p class="subtitle">เกมจับคู่สัญลักษณ์ธาตุเคมีกับประโยชน์ในชีวิตประจำวัน 🧪✨</p>
+
+            <div class="player-form">
+                <input type="text" id="player-name" placeholder="ชื่อผู้เล่น" maxlength="40">
+                <input type="text" id="player-class" placeholder="ชั้น/ห้อง (เช่น ม.4/2)" maxlength="20">
+            </div>
+
+            <button class="btn" id="start-btn" onclick="startGame()">
+                <span>🚀</span> เริ่มเล่นเกม
+            </button>
+
+            <div class="student-credit">
+                🎓 จัดทำโดย นักเรียนชั้น ม.4/2
+            </div>
+
+            <div class="leaderboard-box">
+                <div class="leaderboard-title">🏆 อันดับคะแนนล่าสุด</div>
+                <ul class="leaderboard-list" id="leaderboard-list">
+                    <li class="leaderboard-empty">กำลังโหลดข้อมูล...</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             GAME PLAY SCREEN
+             ========================================== -->
+        <div id="game-screen">
+            <!-- Header Stats -->
+            <div class="game-header">
+                <div class="stats-group">
+                    <div class="stat-box">
+                        <span class="stat-icon">⏱️</span>
+                        <span>เวลา: <span id="timer-display">0</span> วินาที</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-icon">🎯</span>
+                        <span>เปิดการ์ด: <span id="moves-display">0</span> ครั้ง</span>
+                    </div>
+                </div>
+                <button class="btn" style="padding: 8px 18px; font-size: 0.95rem;" onclick="resetGame()">
+                    🔄 เริ่มใหม่
+                </button>
+            </div>
+
+            <!-- Info / Knowledge Banner -->
+            <div class="info-banner" id="info-banner">
+                <span class="info-banner-text default" id="info-text">💡 คลิกเปิดการ์ด 2 ใบเพื่อจับคู่สัญลักษณ์ธาตุและคุณสมบัติ!</span>
+            </div>
+
+            <!-- 10 Memory Cards Grid -->
+            <div class="cards-grid" id="cards-grid">
+                <!-- JavaScript will populate cards here dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         VICTORY MODAL POPUP
+         ========================================== -->
+    <div class="modal-overlay" id="victory-modal">
+        <div class="modal-box">
+            <div style="font-size: 3.5rem; margin-bottom: 5px;">🎉</div>
+            <h2 class="victory-title">ยินดีด้วย! คุณชนะแล้ว</h2>
+            <p style="color: #747d8c;">จับคู่ธาตุเคมีได้ครบถูกต้องทั้งหมด</p>
+
+            <div class="stars-container">
+                <span class="star" id="star1">⭐</span>
+                <span class="star" id="star2">⭐</span>
+                <span class="star" id="star3">⭐</span>
+            </div>
+
+            <div class="victory-stats">
+                <div class="v-stat-item">
+                    <span class="v-stat-label">เวลาที่ใช้</span>
+                    <span class="v-stat-val" id="final-time">0s</span>
+                </div>
+                <div class="v-stat-item">
+                    <span class="v-stat-label">จำนวนเปิดการ์ด</span>
+                    <span class="v-stat-val" id="final-moves">0</span>
+                </div>
+            </div>
+
+            <button class="btn" style="width: 100%; justify-content: center;" onclick="restartFromModal()">
+                🎮 เล่นอีกครั้ง
+            </button>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         JAVASCRIPT LOGIC & SOUND SYNTHESIZER
+         ========================================== -->
+    <script>
+        /* --- 1. GAME DATA (5 Elements, 10 Pair Cards) --- */
+        const elementPairsData = [
+            {
+                id: 'O',
+                symbol: 'O',
+                name: 'Oxygen',
+                type: 'symbol',
+                description: 'O (ออกซิเจน): ใช้ในการหายใจ จำเป็นต่อการดำรงชีวิตของสิ่งมีชีวิต 🫁'
+            },
+            {
+                id: 'O',
+                icon: '🚀',
+                label: 'ถังออกซิเจน / การหายใจ',
+                type: 'feature',
+                description: 'O (ออกซิเจน): ใช้ในการหายใจ จำเป็นต่อการดำรงชีวิตของสิ่งมีชีวิต 🫁'
+            },
+            {
+                id: 'H',
+                symbol: 'H',
+                name: 'Hydrogen',
+                type: 'symbol',
+                description: 'H (ไฮโดรเจน): ก๊าซที่เบาที่สุด ติดไฟง่าย ใช้เป็นเชื้อเพลิงจรวด 🎈'
+            },
+            {
+                id: 'H',
+                icon: '🌌',
+                label: 'เชื้อเพลิงจรวด / บอลลูน',
+                type: 'feature',
+                description: 'H (ไฮโดรเจน): ก๊าซที่เบาที่สุด ติดไฟง่าย ใช้เป็นเชื้อเพลิงจรวด 🎈'
+            },
+            {
+                id: 'Fe',
+                symbol: 'Fe',
+                name: 'Iron',
+                type: 'symbol',
+                description: 'Fe (เหล็ก): แข็งแรงทนทาน ใช้ในงานก่อสร้าง อาคาร และอุตสาหกรรม 🏙️'
+            },
+            {
+                id: 'Fe',
+                icon: '🏗️',
+                label: 'โครงสร้างตึก / แม่เหล็ก',
+                type: 'feature',
+                description: 'Fe (เหล็ก): แข็งแรงทนทาน ใช้ในงานก่อสร้าง อาคาร และอุตสาหกรรม 🏙️'
+            },
+            {
+                id: 'C',
+                symbol: 'C',
+                name: 'Carbon',
+                type: 'symbol',
+                description: 'C (คาร์บอน): เป็นองค์ประกอบพื้นฐานของสิ่งมีชีวิต ไส้ดินสอ และเพชร 💎'
+            },
+            {
+                id: 'C',
+                icon: '✏️',
+                label: 'ไส้ดินสอ / เพชร',
+                type: 'feature',
+                description: 'C (คาร์บอน): เป็นองค์ประกอบพื้นฐานของสิ่งมีชีวิต ไส้ดินสอ และเพชร 💎'
+            },
+            {
+                id: 'Au',
+                symbol: 'Au',
+                name: 'Gold',
+                type: 'symbol',
+                description: 'Au (ทองคำ): ธาตุมีค่า ไม่ขึ้นสนิม นำไฟฟ้าดี ใช้ทำเครื่องประดับ 👑'
+            },
+            {
+                id: 'Au',
+                icon: '💍',
+                label: 'เครื่องประดับ / แหวนทอง',
+                type: 'feature',
+                description: 'Au (ทองคำ): ธาตุมีค่า ไม่ขึ้นสนิม นำไฟฟ้าดี ใช้ทำเครื่องประดับ 👑'
+            },
+            {
+                id: 'Na',
+                symbol: 'Na',
+                name: 'Sodium',
+                type: 'symbol',
+                description: 'Na (โซเดียม): เป็นส่วนประกอบของเกลือแกง ช่วยรักษาสมดุลของเหลวในร่างกาย 🧂'
+            },
+            {
+                id: 'Na',
+                icon: '🧂',
+                label: 'เกลือแกง / ปรุงอาหาร',
+                type: 'feature',
+                description: 'Na (โซเดียม): เป็นส่วนประกอบของเกลือแกง ช่วยรักษาสมดุลของเหลวในร่างกาย 🧂'
+            },
+            {
+                id: 'Cl',
+                symbol: 'Cl',
+                name: 'Chlorine',
+                type: 'symbol',
+                description: 'Cl (คลอรีน): ใช้ฆ่าเชื้อโรคในน้ำประปาและสระว่ายน้ำ มีกลิ่นฉุน 🏊'
+            },
+            {
+                id: 'Cl',
+                icon: '🏊',
+                label: 'ฆ่าเชื้อในน้ำ / สระว่ายน้ำ',
+                type: 'feature',
+                description: 'Cl (คลอรีน): ใช้ฆ่าเชื้อโรคในน้ำประปาและสระว่ายน้ำ มีกลิ่นฉุน 🏊'
+            },
+            {
+                id: 'Ca',
+                symbol: 'Ca',
+                name: 'Calcium',
+                type: 'symbol',
+                description: 'Ca (แคลเซียม): เสริมสร้างกระดูกและฟันให้แข็งแรง พบมากในนม 🦴'
+            },
+            {
+                id: 'Ca',
+                icon: '🦴',
+                label: 'กระดูก / ฟัน / นม',
+                type: 'feature',
+                description: 'Ca (แคลเซียม): เสริมสร้างกระดูกและฟันให้แข็งแรง พบมากในนม 🦴'
+            },
+            {
+                id: 'N',
+                symbol: 'N',
+                name: 'Nitrogen',
+                type: 'symbol',
+                description: 'N (ไนโตรเจน): เป็นก๊าซหลักในอากาศ ใช้ผลิตปุ๋ยเพื่อการเกษตร 🌱'
+            },
+            {
+                id: 'N',
+                icon: '🌱',
+                label: 'ปุ๋ย / อากาศที่หายใจ',
+                type: 'feature',
+                description: 'N (ไนโตรเจน): เป็นก๊าซหลักในอากาศ ใช้ผลิตปุ๋ยเพื่อการเกษตร 🌱'
+            },
+            {
+                id: 'Cu',
+                symbol: 'Cu',
+                name: 'Copper',
+                type: 'symbol',
+                description: 'Cu (ทองแดง): นำไฟฟ้าและความร้อนได้ดีเยี่ยม ใช้ทำสายไฟ 🔌'
+            },
+            {
+                id: 'Cu',
+                icon: '🔌',
+                label: 'สายไฟ / อุปกรณ์ไฟฟ้า',
+                type: 'feature',
+                description: 'Cu (ทองแดง): นำไฟฟ้าและความร้อนได้ดีเยี่ยม ใช้ทำสายไฟ 🔌'
+            }
+        ];
+
+        /* --- CONFIG: Google Apps Script Web App URL ---
+           วิธีตั้งค่า:
+           1. เปิด Google Sheet ที่จะเก็บคะแนน
+           2. เมนู Extensions > Apps Script แล้ววางโค้ด Google Apps Script
+              ที่ให้ไว้ในแชท จากนั้น Deploy > New deployment > Web app
+              (Execute as: Me, Who has access: Anyone)
+           3. คัดลอก URL ของเว็บแอปที่ได้มาวางแทนค่าด้านล่างนี้ */
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzddhxC0a6UPWiATgoLfk8S4NqrBf7rR0ZsGFaxtz0F3ig-re_BeRtXt2PXlK-iTck9/exec';
+        const ROUND_PAIR_COUNT = 5; // จำนวนคู่ต่อรอบ = 5 คู่ (10 การ์ด) สุ่มจากธาตุทั้งหมด 10 ธาตุ
+
+        /* --- 2. GAME STATE VARIABLES --- */
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairsCount = 0;
+        let moves = 0;
+        let timerSeconds = 0;
+        let timerInterval = null;
+        let isGameStarted = false;
+        let canFlip = true;
+        let currentRoundPairs = ROUND_PAIR_COUNT;
+
+        /* --- 3. WEB AUDIO API SOUND SYNTHESIZER --- */
+        // Generates clean sound effects without needing external audio files
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+            }
+        }
+
+        function playSound(type) {
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'flip') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.exponentialRampToValueAtTime(600, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'match') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'win') {
+                    const notes = [440, 554.37, 659.25, 880];
+                    notes.forEach((freq, index) => {
+                        const noteOsc = audioCtx.createOscillator();
+                        const noteGain = audioCtx.createGain();
+                        noteOsc.connect(noteGain);
+                        noteGain.connect(audioCtx.destination);
+                        
+                        noteOsc.frequency.setValueAtTime(freq, now + index * 0.12);
+                        noteGain.gain.setValueAtTime(0.2, now + index * 0.12);
+                        noteGain.gain.exponentialRampToValueAtTime(0.01, now + index * 0.12 + 0.3);
+                        
+                        noteOsc.start(now + index * 0.12);
+                        noteOsc.stop(now + index * 0.12 + 0.3);
+                    });
+                }
+            } catch (e) {
+                console.log("Audio play error:", e);
+            }
+        }
+
+        /* --- 4. TITLE ANIMATION --- */
+        function renderAnimatedTitle() {
+            const titleText = "ChemiMatch";
+            const container = document.getElementById('animated-title');
+            container.innerHTML = '';
+            
+            titleText.split('').forEach((char, index) => {
+                const span = document.createElement('span');
+                span.className = 'title-char';
+                span.textContent = char;
+                span.style.animationDelay = `${index * 0.08}s`;
+                container.appendChild(span);
+            });
+        }
+
+        /* --- 5. INITIALIZATION & NAVIGATION --- */
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAnimatedTitle();
+            loadLeaderboard();
+        });
+
+        let playerName = '';
+        let playerClass = '';
+
+        function startGame() {
+            const nameInput = document.getElementById('player-name');
+            const classInput = document.getElementById('player-class');
+            playerName = nameInput.value.trim();
+            playerClass = classInput.value.trim();
+
+            if (!playerName || !playerClass) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'กรอกข้อมูลให้ครบก่อนนะ',
+                    text: 'กรุณากรอกชื่อผู้เล่นและชั้น/ห้องก่อนเริ่มเล่น',
+                    confirmButtonColor: '#5f27cd'
+                });
+                return;
+            }
+
+            initAudio();
+            document.getElementById('home-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'flex';
+            resetGame();
+        }
+
+        /* --- 6. GAME LOGIC --- */
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function pickRoundElements() {
+            // สุ่มเลือกธาตุจากคลังทั้งหมด มาเล่นแค่ ROUND_PAIR_COUNT คู่ต่อรอบ
+            const allIds = [...new Set(elementPairsData.map(c => c.id))];
+            const roundIds = shuffle([...allIds]).slice(0, ROUND_PAIR_COUNT);
+            return elementPairsData.filter(c => roundIds.includes(c.id));
+        }
+
+        function resetGame() {
+            // Reset variables
+            clearInterval(timerInterval);
+            timerSeconds = 0;
+            moves = 0;
+            matchedPairsCount = 0;
+            flippedCards = [];
+            isGameStarted = false;
+            canFlip = true;
+
+            // Update UI Counters
+            document.getElementById('timer-display').textContent = '0';
+            document.getElementById('moves-display').textContent = '0';
+            
+            const infoText = document.getElementById('info-text');
+            infoText.className = 'info-banner-text default';
+            infoText.textContent = '💡 คลิกเปิดการ์ด 2 ใบเพื่อจับคู่สัญลักษณ์ธาตุและคุณสมบัติ!';
+
+            // Pick a random subset of elements for this round, then shuffle the cards
+            cards = shuffle(pickRoundElements());
+            currentRoundPairs = cards.length / 2;
+            renderCards();
+        }
+
+        function startTimer() {
+            if (!isGameStarted) {
+                isGameStarted = true;
+                timerInterval = setInterval(() => {
+                    timerSeconds++;
+                    document.getElementById('timer-display').textContent = timerSeconds;
+                }, 1000);
+            }
+        }
+
+        function renderCards() {
+            const grid = document.getElementById('cards-grid');
+            grid.innerHTML = '';
+
+            cards.forEach((cardData, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card';
+                cardEl.dataset.index = index;
+
+                let frontContent = '';
+                if (cardData.type === 'symbol') {
+                    frontContent = `
+                        <div class="card-symbol">${cardData.symbol}</div>
+                        <div class="card-name-en">${cardData.name}</div>
+                    `;
+                } else {
+                    frontContent = `
+                        <div class="card-icon">${cardData.icon}</div>
+                        <div class="card-desc-short">${cardData.label}</div>
+                    `;
+                }
+
+                cardEl.innerHTML = `
+                    <div class="card-face card-back"></div>
+                    <div class="card-face card-front">${frontContent}</div>
+                `;
+
+                cardEl.addEventListener('click', () => handleCardClick(index));
+                grid.appendChild(cardEl);
+            });
+        }
+
+        function handleCardClick(index) {
+            if (!canFlip) return;
+            
+            const cardEl = document.querySelectorAll('.card')[index];
+            
+            // Ignore if already flipped or matched
+            if (cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) {
+                return;
+            }
+
+            startTimer();
+            playSound('flip');
+
+            // Flip card
+            cardEl.classList.add('flipped');
+            flippedCards.push({ index, data: cards[index], element: cardEl });
+
+            // When two cards are open
+            if (flippedCards.length === 2) {
+                moves++;
+                document.getElementById('moves-display').textContent = moves;
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            canFlip = false;
+            const [card1, card2] = flippedCards;
+            const isMatch = (card1.data.id === card2.data.id) && (card1.index !== card2.index);
+
+            if (isMatch) {
+                // Successful Match
+                setTimeout(() => {
+                    playSound('match');
+                    card1.element.classList.add('matched');
+                    card2.element.classList.add('matched');
+
+                    // Show Banner Info
+                    const infoText = document.getElementById('info-text');
+                    infoText.className = 'info-banner-text';
+                    infoText.textContent = `✨ ${card1.data.description}`;
+
+                    matchedPairsCount++;
+                    flippedCards = [];
+                    canFlip = true;
+
+                    // Check Game Clear (all pairs in this round matched)
+                    if (matchedPairsCount === currentRoundPairs) {
+                        setTimeout(handleVictory, 600);
+                    }
+                }, 300);
+
+            } else {
+                // Not Matched -> Flip back after delay
+                setTimeout(() => {
+                    card1.element.classList.remove('flipped');
+                    card2.element.classList.remove('flipped');
+                    flippedCards = [];
+                    canFlip = true;
+                }, 900);
+            }
+        }
+
+        /* --- 7. VICTORY MODAL & RATING SYSTEM --- */
+        function handleVictory() {
+            clearInterval(timerInterval);
+            playSound('win');
+
+            document.getElementById('final-time').textContent = `${timerSeconds}s`;
+            document.getElementById('final-moves').textContent = moves;
+
+            // Calculate Stars Rating based on moves & speed (scaled to pair count)
+            let stars = 1;
+            if (moves <= currentRoundPairs * 1.4 && timerSeconds <= currentRoundPairs * 5) {
+                stars = 3;
+            } else if (moves <= currentRoundPairs * 2 && timerSeconds <= currentRoundPairs * 9) {
+                stars = 2;
+            }
+
+            // Animate Star display
+            document.getElementById('star1').classList.add('active');
+            if (stars >= 2) {
+                setTimeout(() => document.getElementById('star2').classList.add('active'), 250);
+            }
+            if (stars >= 3) {
+                setTimeout(() => document.getElementById('star3').classList.add('active'), 500);
+            }
+
+            // Show Popup Modal
+            document.getElementById('victory-modal').classList.add('active');
+
+            // Save the result to Google Sheet
+            saveScore({
+                name: playerName,
+                className: playerClass,
+                moves: moves,
+                timeSeconds: timerSeconds,
+                stars: stars
+            });
+        }
+
+        /* --- 8. GOOGLE SHEET INTEGRATION (via Google Apps Script Web App) --- */
+        function saveScore(result) {
+            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('YOUR_DEPLOYMENT_ID')) {
+                console.warn('ยังไม่ได้ตั้งค่า APPS_SCRIPT_URL จึงไม่บันทึกคะแนน');
+                return;
+            }
+
+            Swal.fire({
+                title: 'กำลังบันทึกคะแนน...',
+                text: 'กรุณารอสักครู่',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            const payload = {
+                action: 'save',
+                name: result.name,
+                className: result.className,
+                moves: result.moves,
+                timeSeconds: result.timeSeconds,
+                stars: result.stars,
+                timestamp: new Date().toISOString()
+            };
+
+            // Sent as text/plain to keep this a "simple request" and avoid
+            // a CORS preflight (OPTIONS) call, which Apps Script web apps
+            // don't handle. The Apps Script doPost() below parses the
+            // JSON string out of e.postData.contents itself.
+            fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.status === 'success') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'บันทึกคะแนนสำเร็จ!',
+                            text: `บันทึกผลของ ${result.name} เรียบร้อยแล้ว`,
+                            confirmButtonColor: '#5f27cd',
+                            timer: 2200,
+                            timerProgressBar: true
+                        });
+                        loadLeaderboard();
+                    } else {
+                        throw new Error((data && data.message) || 'Unknown error');
+                    }
+                })
+                .catch(err => {
+                    console.error('Save score error:', err);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'บันทึกคะแนนไม่สำเร็จ',
+                        text: 'เกิดข้อผิดพลาดในการเชื่อมต่อ Google Sheet กรุณาลองใหม่อีกครั้ง',
+                        confirmButtonColor: '#5f27cd'
+                    });
+                });
+        }
+
+        function loadLeaderboard() {
+            const listEl = document.getElementById('leaderboard-list');
+            if (!listEl) return;
+
+            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('YOUR_DEPLOYMENT_ID')) {
+                listEl.innerHTML = '<li class="leaderboard-empty">ยังไม่ได้ตั้งค่า Google Sheet</li>';
+                return;
+            }
+
+            listEl.innerHTML = '<li class="leaderboard-empty">กำลังโหลดข้อมูล...</li>';
+
+            fetch(`${APPS_SCRIPT_URL}?action=list`)
+                .then(res => res.json())
+                .then(data => {
+                    const rows = (data && data.records) || [];
+                    if (rows.length === 0) {
+                        listEl.innerHTML = '<li class="leaderboard-empty">ยังไม่มีข้อมูลคะแนน</li>';
+                        return;
+                    }
+
+                    // Best score first: fewer moves, then less time
+                    rows.sort((a, b) => (a.moves - b.moves) || (a.timeSeconds - b.timeSeconds));
+
+                    listEl.innerHTML = rows.slice(0, 10).map((r, i) => `
+                        <li>
+                            <span class="lb-name">${i + 1}. ${escapeHtml(r.name)} (${escapeHtml(r.className)})</span>
+                            <span>${'⭐'.repeat(r.stars || 0)} • ${r.moves} ครั้ง • ${r.timeSeconds}s</span>
+                        </li>
+                    `).join('');
+                })
+                .catch(err => {
+                    console.error('Load leaderboard error:', err);
+                    listEl.innerHTML = '<li class="leaderboard-empty">โหลดข้อมูลไม่สำเร็จ</li>';
+                });
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str == null ? '' : String(str);
+            return div.innerHTML;
+        }
+
+        function restartFromModal() {
+            document.getElementById('star1').classList.remove('active');
+            document.getElementById('star2').classList.remove('active');
+            document.getElementById('star3').classList.remove('active');
+            document.getElementById('victory-modal').classList.remove('active');
+            resetGame();
+        }
+    </script>
+</body>
+</html>
